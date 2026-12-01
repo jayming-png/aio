@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:sans-serif;text-align:center;background:#fff8ef;color:#333}
+#wrap{position:relative;width:320px;height:320px;margin:10px auto}
+canvas{width:320px;height:320px}
+#ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #d33;z-index:2}
+button{font-size:18px;padding:10px 28px;border:0;border-radius:24px;background:#ff7a3d;color:#fff;cursor:pointer;margin:4px}
+#res{font-size:24px;font-weight:bold;min-height:34px;margin:8px}
+input{padding:8px;font-size:15px;width:150px;border-radius:8px;border:1px solid #ccc}
+.sm{font-size:14px;padding:8px 14px;background:#888}
+</style></head><body>
+<h2>🍽️ 今晚食咩？</h2>
+<div id="wrap"><div id="ptr"></div><canvas id="c" width="640" height="640"></canvas></div>
+<div id="res">按「開始」抽一抽！</div>
+<button id="go">🎰 開始</button>
+<div style="margin-top:8px"><input id="nm" placeholder="加自己的菜式"><button class="sm" id="add">加入</button><button class="sm" id="rst">重設</button></div>
+<script>
+const D=["🍜 拉麵","🍣 壽司","🍔 漢堡","🍕 薄餅","🍲 火鍋","🥟 點心","🍛 咖喱飯","🍗 炸雞","🥗 沙律","🍝 意粉","🍚 燒味飯","🌮 墨西哥卷"];
+let F=[...D],ang=0,spin=false;
+const c=document.getElementById('c'),x=c.getContext('2d');
+const col=["#ff9f68","#ffd56b","#9be29b","#7ec8ff","#c9a0ff","#ff8fb1"];
+function draw(){x.clearRect(0,0,640,640);const n=F.length,s=2*Math.PI/n;
+F.forEach((f,i)=>{const a=ang+i*s-Math.PI/2;x.beginPath();x.moveTo(320,320);x.arc(320,320,310,a,a+s);x.fillStyle=col[i%col.length];x.fill();x.strokeStyle="#fff";x.lineWidth=3;x.stroke();
+x.save();x.translate(320,320);x.rotate(a+s/2);x.fillStyle="#333";x.font="bold "+(n>14?20:28)+"px sans-serif";x.textAlign="right";x.fillText(f,290,10);x.restore();});
+x.beginPath();x.arc(320,320,36,0,7);x.fillStyle="#fff";x.fill();}
+draw();
+document.getElementById('go').onclick=()=>{if(spin||!F.length)return;spin=true;res.textContent="轉緊…🤤";
+const st=ang,tot=Math.PI*2*(5+Math.random()*3),t0=performance.now(),dur=4000;
+(function f(t){let p=Math.min((t-t0)/dur,1);ang=st+tot*(1-Math.pow(1-p,3));draw();
+if(p<1)requestAnimationFrame(f);else{spin=false;const n=F.length,s=2*Math.PI/n;let a=((-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);res.textContent="就食 "+F[Math.floor(a/s)%n]+" 啦！🎉";}})(t0);};
+const res=document.getElementById('res'),nm=document.getElementById('nm');
+document.getElementById('add').onclick=()=>{const v=nm.value.trim();if(v){F.push(v);nm.value="";draw();}};
+document.getElementById('rst').onclick=()=>{F=[...D];draw();};
+</script></body></html>
